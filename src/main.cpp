@@ -8,7 +8,6 @@ Motores motores;
 Sensores sensores;
 WebControl web;
 
-// Tarea Núcleo 0: Lectura continua del láser ToF
 void tareaToF(void* param) {
   for (;;) {
     sensores.actualizarToF();
@@ -16,31 +15,34 @@ void tareaToF(void* param) {
   }
 }
 
-// Tarea Núcleo 1: Cerebro y control de motores
 void tareaControl(void* param) {
   for (;;) {
     switch (web.modoActual) {
       case MODO_MANUAL:
-        motores.mover(web.manualIzq, web.manualDer);
+        if (web.manualIzq > 0 && web.manualDer > 0)        motores.delante(200);
+        else if (web.manualIzq < 0 && web.manualDer < 0)   motores.atras(180);
+        else if (web.manualIzq < 0 && web.manualDer > 0)   motores.izquierda(160);
+        else if (web.manualIzq > 0 && web.manualDer < 0)   motores.derecha(160);
+        else                                               motores.detener();
         break;
 
       case MODO_SUMO:
         if (sensores.detectarBordeSumo()) {
           motores.detener();
         } else if (sensores.hayToF() && sensores.obtenerDistanciaMM() < 600) {
-          motores.mover(255, 255); // Embestir rival
+          motores.delante(255); // Embestir rival
         } else {
-          motores.mover(135, -135); // Buscar rival
+          motores.derecha(140); // Girar buscando rival
         }
         break;
 
       case MODO_SIGUELINEAS: {
         int dir = sensores.calcularDireccionLinea();
-        const int vel = 110;
-        if (dir == -1)      motores.mover(-vel, vel);
-        else if (dir == 1)  motores.mover(vel, -vel);
-        else if (dir == 0)  motores.mover(vel, vel);
-        else                motores.mover(-vel, -vel);
+        const int velocidad = 100;
+        if (dir == -1)      motores.izquierda(velocidad);
+        else if (dir == 1)  motores.derecha(velocidad);
+        else if (dir == 0)  motores.delante(velocidad);
+        else                motores.atras(velocidad);
         break;
       }
 

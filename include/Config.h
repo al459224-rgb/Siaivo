@@ -12,7 +12,10 @@ constexpr int PIN_IN3 = 17;
 constexpr int PIN_IN4 = 18;
 constexpr int PIN_STBY = 42;
 
-constexpr int CH_IN1 = 0, CH_IN2 = 1, CH_IN3 = 2, CH_IN4 = 3;
+// --- CALIBRACIÓN DE VELOCIDAD (0.0 a 1.0) ---
+// Baja el número del motor que gira más rápido hasta que vaya recto
+constexpr float FACTOR_MOTOR_1 = 1.00; // Motor de IN1/IN2
+constexpr float FACTOR_MOTOR_2 = 0.85; // Motor de IN3/IN4
 
 // --- PINES REGLETA SIGUELÍNEAS ---
 constexpr int PINES_LINEA[8] = {3, 4, 5, 6, 7, 8, 9, 10};

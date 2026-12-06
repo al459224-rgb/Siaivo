@@ -2,27 +2,60 @@
 #include "Config.h"
 
 void Motores::iniciar() {
+  pinMode(PIN_IN1, OUTPUT);
+  pinMode(PIN_IN2, OUTPUT);
+  pinMode(PIN_IN3, OUTPUT);
+  pinMode(PIN_IN4, OUTPUT);
   pinMode(PIN_STBY, OUTPUT);
   digitalWrite(PIN_STBY, HIGH);
-
-  ledcSetup(CH_IN1, 20000, 8); ledcAttachPin(PIN_IN1, CH_IN1);
-  ledcSetup(CH_IN2, 20000, 8); ledcAttachPin(PIN_IN2, CH_IN2);
-  ledcSetup(CH_IN3, 20000, 8); ledcAttachPin(PIN_IN3, CH_IN3);
-  ledcSetup(CH_IN4, 20000, 8); ledcAttachPin(PIN_IN4, CH_IN4);
   detener();
 }
 
-void Motores::mover(int velIzq, int velDer) {
-  velIzq = constrain(velIzq, -255, 255);
-  velDer = constrain(velDer, -255, 255);
+void Motores::delante(int velocidad) {
+  int vel1 = constrain((int)(velocidad * FACTOR_MOTOR_1), 0, 90);
+  int vel2 = constrain((int)(velocidad * FACTOR_MOTOR_2), 0, 90);
 
-  if (velIzq >= 0) { ledcWrite(CH_IN1, velIzq); ledcWrite(CH_IN2, 0); }
-  else             { ledcWrite(CH_IN1, 0);      ledcWrite(CH_IN2, -velIzq); }
+  analogWrite(PIN_IN1, vel1);
+  analogWrite(PIN_IN2, 0);
+  analogWrite(PIN_IN3, 0);
+  analogWrite(PIN_IN4, vel2);
+}
 
-  if (velDer >= 0) { ledcWrite(CH_IN3, 0);       ledcWrite(CH_IN4, velDer); }
-  else             { ledcWrite(CH_IN3, -velDer); ledcWrite(CH_IN4, 0); }
+void Motores::atras(int velocidad) {
+  int vel1 = constrain((int)(velocidad * FACTOR_MOTOR_1), 0, 90);
+  int vel2 = constrain((int)(velocidad * FACTOR_MOTOR_2), 0, 90);
+
+  
+  analogWrite(PIN_IN1, 0);
+  analogWrite(PIN_IN2, vel1);
+  analogWrite(PIN_IN3, 0);
+  analogWrite(PIN_IN4, vel2);
+}
+
+void Motores::izquierda(int velocidad) {
+  int vel1 = constrain((int)(velocidad * FACTOR_MOTOR_1), 0, 90);
+  int vel2 = constrain((int)(velocidad * FACTOR_MOTOR_2), 0, 90);
+
+  // Corregido para que realmente gire a la izquierda y no a la derecha
+  analogWrite(PIN_IN1, 0);
+  analogWrite(PIN_IN2, vel1);
+  analogWrite(PIN_IN3, vel2);
+  analogWrite(PIN_IN4, 0);
+}
+
+void Motores::derecha(int velocidad) {
+  int vel1 = constrain((int)(velocidad * FACTOR_MOTOR_1), 0, 90);
+  int vel2 = constrain((int)(velocidad * FACTOR_MOTOR_2), 0, 90);
+
+  analogWrite(PIN_IN1, vel1);
+  analogWrite(PIN_IN2, 0);
+  analogWrite(PIN_IN3, vel2);
+  analogWrite(PIN_IN4, 0);
 }
 
 void Motores::detener() {
-  mover(0, 0);
+  analogWrite(PIN_IN1, 0);
+  analogWrite(PIN_IN2, 0);
+  analogWrite(PIN_IN3, 0);
+  analogWrite(PIN_IN4, 0);
 }

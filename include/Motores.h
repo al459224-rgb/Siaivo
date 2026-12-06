@@ -4,6 +4,9 @@
 class Motores {
 public:
   void iniciar();
-  void mover(int velIzq, int velDer);
+  void delante(int velocidad);
+  void atras(int velocidad);
+  void izquierda(int velocidad);
+  void derecha(int velocidad);
   void detener();
 };
